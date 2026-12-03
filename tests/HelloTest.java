@@ -11,6 +11,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HelloTest {
 
@@ -66,5 +67,16 @@ class HelloTest {
 
         assertEquals(200, response.statusCode());
         assertEquals("{\"status\":\"UP\"}", response.body());
+    }
+
+    @Test
+    void startServerStartsSuccessfully() throws Exception {
+        HttpServer started = Hello.startServer(0);
+
+        try {
+            assertTrue(started.getAddress().getPort() > 0);
+        } finally {
+            started.stop(0);
+        }
     }
 }
