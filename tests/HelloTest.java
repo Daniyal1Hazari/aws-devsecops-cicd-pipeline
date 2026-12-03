@@ -20,7 +20,7 @@ class HelloTest {
     private int port;
 
     @BeforeEach
-    void startServer() throws Exception {
+    void startTestServer() throws Exception {
         try (ServerSocket socket = new ServerSocket(0)) {
             port = socket.getLocalPort();
         }
@@ -31,14 +31,14 @@ class HelloTest {
     }
 
     @AfterEach
-    void stopServer() {
+    void stopTestServer() {
         if (server != null) {
             server.stop(0);
         }
     }
 
     @Test
-    void homeEndpointReturnsGreeting() throws Exception {
+    void homeEndpointReturnsProfessionalDashboard() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("http://localhost:" + port + "/"))
             .GET()
@@ -50,7 +50,17 @@ class HelloTest {
         );
 
         assertEquals(200, response.statusCode());
-        assertEquals("Hello DevSecOps!", response.body());
+        assertTrue(response.headers()
+            .firstValue("Content-Type")
+            .orElse("")
+            .contains("text/html"));
+        assertTrue(response.body().contains("Hello DevSecOps!"));
+        assertTrue(response.body().contains("Application Dashboard"));
+        assertTrue(response.body().contains("Maven Build"));
+        assertTrue(response.body().contains("JUnit Tests"));
+        assertTrue(response.body().contains("SonarQube"));
+        assertTrue(response.body().contains("Amazon ECR"));
+        assertTrue(response.body().contains("Check Health"));
     }
 
     @Test
