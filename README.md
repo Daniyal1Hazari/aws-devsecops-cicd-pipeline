@@ -1,6 +1,6 @@
 # AWS DevSecOps CI/CD Pipeline
 
-A secure, automated CI/CD pipeline built using AWS, Jenkins, SonarQube, Docker, Amazon ECR, and GitHub.
+A secure, automated CI/CD pipeline built using **AWS, Jenkins, SonarQube, Docker, Amazon ECR, and GitHub**.
 
 This project demonstrates automated Java application building, unit testing, code-quality analysis, container image publishing, deployment, health verification, rollback, and AWS cost-conscious infrastructure management.
 
@@ -118,6 +118,27 @@ The project infrastructure was deployed in the AWS Mumbai region (`ap-south-1`).
 - Docker containers used configured CPU and memory limits.
 - The application was bound to localhost on port `8080`.
 
+## IAM and Access Management
+
+AWS IAM was used to provide controlled access to AWS services.
+
+The Jenkins Agent used the `jenkins-agent-ssm-role` IAM role for its AWS-related operations.
+
+A dedicated policy directory is maintained in this repository to keep IAM policy definitions organized.
+
+### IAM Policy
+
+- ECR authorization token access.
+- Repository-scoped ECR image push and pull permissions.
+- Resource-level restrictions for applicable ECR actions.
+
+See the policy and its explanation:
+
+- [Jenkins Agent ECR Policy](iam/policies/jenkins-agent-ecr-policy.json)
+- [IAM and ECR Permissions Documentation](docs/security/iam-ecr-permissions.md)
+
+**Security note:** The policy file is an implementation reference. Review permissions and resource ARNs before reusing it in another AWS account or environment.
+
 ## AWS Cost Optimization
 
 Cost optimization was considered during the design and operation of the AWS DevSecOps environment.
@@ -215,6 +236,8 @@ aws-devsecops-cicd-pipeline/
 ├── pom.xml
 ├── Dockerfile
 ├── README.md
+├── SECURITY.md
+├── .gitignore
 │
 ├── docs/
 │   ├── architecture/
@@ -234,6 +257,9 @@ aws-devsecops-cicd-pipeline/
 │   ├── infrastructure/
 │   │   └── aws-infrastructure.md
 │   │
+│   ├── security/
+│   │   └── iam-ecr-permissions.md
+│   │
 │   └── cost-optimization/
 │       └── aws-cost-optimization.md
 │
@@ -241,7 +267,9 @@ aws-devsecops-cicd-pipeline/
 │   └── deployment-and-rollback.sh
 │
 └── iam/
-    └── jenkins-agent-ecr-policy.json
+    └── policies/
+        ├── README.md
+        └── jenkins-agent-ecr-policy.json
 ```
 
 ## Project Documentation
@@ -255,6 +283,9 @@ aws-devsecops-cicd-pipeline/
 | [SonarQube Analysis](docs/reports/sonarqube-quality-analysis.md) | Code quality integration |
 | [Deployment Guide](docs/deployment/deployment-guide.md) | Docker deployment process |
 | [AWS Infrastructure](docs/infrastructure/aws-infrastructure.md) | AWS resources and networking |
+| [IAM Security Documentation](docs/security/iam-ecr-permissions.md) | IAM roles and ECR permissions |
+| [IAM Policy Directory](iam/policies/README.md) | IAM policy organization |
+| [Jenkins Agent ECR Policy](iam/policies/jenkins-agent-ecr-policy.json) | Repository-scoped ECR permissions |
 | [AWS Cost Optimization](docs/cost-optimization/aws-cost-optimization.md) | Cloud cost management and optimization practices |
 
 ## Key Learning Outcomes
