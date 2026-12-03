@@ -65,7 +65,7 @@ flowchart TD
 | CI/CD | Jenkins |
 | Programming Language | Java 21 |
 | Build Tool | Apache Maven |
-| Unit Testing | JUnit |
+| Unit Testing | JUnit 5 |
 | Code Coverage | JaCoCo |
 | Static Code Analysis | SonarQube |
 | Containerization | Docker |
@@ -124,20 +124,36 @@ AWS IAM was used to provide controlled access to AWS services.
 
 The Jenkins Agent used the `jenkins-agent-ssm-role` IAM role for its AWS-related operations.
 
-A dedicated policy directory is maintained in this repository to keep IAM policy definitions organized.
+A dedicated policy directory is maintained in this repository to organize IAM policy definitions.
 
-### IAM Policy
+### Jenkins Agent ECR Policy
 
-- ECR authorization token access.
-- Repository-scoped ECR image push and pull permissions.
-- Resource-level restrictions for applicable ECR actions.
+The project includes an IAM policy that provides the required Amazon ECR permissions for image authentication, publishing, and retrieval.
 
-See the policy and its explanation:
+**Policy file:**
 
+`iam/policies/jenkins-agent-ecr-policy.json`
+
+**Permissions include:**
+
+- `ecr:GetAuthorizationToken`
+- `ecr:BatchCheckLayerAvailability`
+- `ecr:InitiateLayerUpload`
+- `ecr:UploadLayerPart`
+- `ecr:CompleteLayerUpload`
+- `ecr:PutImage`
+- `ecr:BatchGetImage`
+- `ecr:GetDownloadUrlForLayer`
+
+The ECR authorization token action requires `"Resource": "*"`. The other listed repository operations are scoped to the project ECR repository ARN.
+
+See the following documentation:
+
+- [IAM Policy Directory](iam/policies/README.md)
 - [Jenkins Agent ECR Policy](iam/policies/jenkins-agent-ecr-policy.json)
 - [IAM and ECR Permissions Documentation](docs/security/iam-ecr-permissions.md)
 
-**Security note:** The policy file is an implementation reference. Review permissions and resource ARNs before reusing it in another AWS account or environment.
+**Security note:** The policy is an implementation reference. Review the account ID, region, repository ARN, and permissions before reusing it in another environment.
 
 ## AWS Cost Optimization
 
@@ -231,45 +247,49 @@ The rollback test's Jenkins build was intentionally expected to fail because it 
 ```text
 aws-devsecops-cicd-pipeline/
 │
-├── src/
-├── tests/
-├── pom.xml
-├── Dockerfile
+├── .gitignore
 ├── README.md
 ├── SECURITY.md
-├── .gitignore
+├── Dockerfile
+├── pom.xml
 │
-├── docs/
-│   ├── architecture/
-│   │   └── architecture.md
-│   │
-│   ├── screenshots/
-│   │   └── README.md
-│   │
-│   ├── reports/
-│   │   ├── pipeline-validation.md
-│   │   ├── rollback-testing.md
-│   │   └── sonarqube-quality-analysis.md
-│   │
-│   ├── deployment/
-│   │   └── deployment-guide.md
-│   │
-│   ├── infrastructure/
-│   │   └── aws-infrastructure.md
-│   │
-│   ├── security/
-│   │   └── iam-ecr-permissions.md
-│   │
-│   └── cost-optimization/
-│       └── aws-cost-optimization.md
+├── src/
+│   └── Hello.java
+│
+├── tests/
+│   └── HelloTest.java
 │
 ├── scripts/
 │   └── deployment-and-rollback.sh
 │
-└── iam/
-    └── policies/
-        ├── README.md
-        └── jenkins-agent-ecr-policy.json
+├── iam/
+│   └── policies/
+│       ├── README.md
+│       └── jenkins-agent-ecr-policy.json
+│
+└── docs/
+    ├── architecture/
+    │   └── architecture.md
+    │
+    ├── screenshots/
+    │   └── README.md
+    │
+    ├── reports/
+    │   ├── pipeline-validation.md
+    │   ├── rollback-testing.md
+    │   └── sonarqube-quality-analysis.md
+    │
+    ├── deployment/
+    │   └── deployment-guide.md
+    │
+    ├── infrastructure/
+    │   └── aws-infrastructure.md
+    │
+    ├── security/
+    │   └── iam-ecr-permissions.md
+    │
+    └── cost-optimization/
+        └── aws-cost-optimization.md
 ```
 
 ## Project Documentation
