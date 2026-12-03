@@ -124,7 +124,7 @@ Cost optimization was considered during the design and operation of the AWS DevS
 
 ### Implemented Cost-Conscious Practices
 
-- **EC2 Right-Sizing:** Selected EC2 instance types according to the workload requirements.
+- **EC2 Right-Sizing:** Selected EC2 instance types according to workload requirements.
 - **Docker Resource Limits:** Configured application container limits of 512 MB memory and 0.5 CPU.
 - **Private Infrastructure:** Used controlled private infrastructure rather than unnecessarily exposing administrative services.
 - **Temporary Lab Environment:** Used AWS infrastructure for implementation, testing, and evidence collection.
@@ -144,6 +144,8 @@ The following improvements can be considered for future deployments:
 - Evaluation of EC2 purchasing options based on workload duration.
 
 **Note:** These practices and opportunities demonstrate cost awareness. No measured percentage or monetary savings are claimed because a before-and-after cost analysis was not performed.
+
+For the detailed strategy and recommendations, see [AWS Cost Optimization Guide](docs/cost-optimization/aws-cost-optimization.md).
 
 ## Validation Results
 
@@ -229,8 +231,11 @@ aws-devsecops-cicd-pipeline/
 │   ├── deployment/
 │   │   └── deployment-guide.md
 │   │
-│   └── infrastructure/
-│       └── aws-infrastructure.md
+│   ├── infrastructure/
+│   │   └── aws-infrastructure.md
+│   │
+│   └── cost-optimization/
+│       └── aws-cost-optimization.md
 │
 ├── scripts/
 │   └── deployment-and-rollback.sh
@@ -250,6 +255,7 @@ aws-devsecops-cicd-pipeline/
 | [SonarQube Analysis](docs/reports/sonarqube-quality-analysis.md) | Code quality integration |
 | [Deployment Guide](docs/deployment/deployment-guide.md) | Docker deployment process |
 | [AWS Infrastructure](docs/infrastructure/aws-infrastructure.md) | AWS resources and networking |
+| [AWS Cost Optimization](docs/cost-optimization/aws-cost-optimization.md) | Cloud cost management and optimization practices |
 
 ## Key Learning Outcomes
 
