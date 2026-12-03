@@ -1,0 +1,29 @@
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "StartSessionOnlyOnSonarQube",
+			"Effect": "Allow",
+			"Action": "ssm:StartSession",
+			"Resource": [
+				"arn:aws:ec2:ap-south-1:769455123537:instance/i-0d4552f76a0ab75a0",
+				"arn:aws:ssm:ap-south-1:769455123537:document/SSM-SessionManagerRunShell"
+			]
+		},
+		{
+			"Sid": "ManageOwnSessions",
+			"Effect": "Allow",
+			"Action": [
+				"ssm:TerminateSession",
+				"ssm:ResumeSession",
+				"ssmmessages:OpenDataChannel"
+			],
+			"Resource": "arn:aws:ssm:*:*:session/*",
+			"Condition": {
+				"StringEquals": {
+					"ssm:resourceTag/aws:ssmmessages:session-id": "${aws:userid}"
+				}
+			}
+		}
+	]
+}
