@@ -22,8 +22,13 @@ HEALTH_URL="http://127.0.0.1:8080/health"
 MEMORY_LIMIT="512m"
 CPU_LIMIT="0.5"
 
-PREVIOUS_IMAGE=""
+PREVIOUS_IMAGE_ID=""
+PREVIOUS_IMAGE_REF=""
 PREVIOUS_BUILD=""
+PREVIOUS_GIT_COMMIT=""
+PREVIOUS_APP_VERSION=""
+PREVIOUS_DEPLOY_ENVIRONMENT=""
+PREVIOUS_DEPLOYMENT_TIME=""
 DOCKER_CONFIG_DIR=""
 
 cleanup() {
@@ -34,10 +39,17 @@ cleanup() {
     fi
 }
 
+get_container_env() {
+    docker inspect \
+        --format '{{range .Config.Env}}{{println .}}{{end}}' "$CONTAINER" \
+        | sed -n "s/^$1=//p" \
+        | head -n 1
+}
+
 rollback() {
     echo "===== DEPLOYMENT FAILED: ROLLBACK STARTED ====="
 
-    if [ -z "$PREVIOUS_IMAGE" ]; then
+    if [ -z "$PREVIOUS_IMAGE_ID" ]; then
         echo "No previous image available for rollback."
         return 1
     fi
@@ -51,12 +63,16 @@ rollback() {
         --cpus "$CPU_LIMIT" \
         -p "$HOST_PORT:8080" \
         -e "APP_BUILD_NUMBER=${PREVIOUS_BUILD:-Rollback}" \
-        "$PREVIOUS_IMAGE"; then
+        -e "GIT_COMMIT=${PREVIOUS_GIT_COMMIT:-Not available}" \
+        -e "APP_VERSION=${PREVIOUS_APP_VERSION:-1.0.0}" \
+        -e "DEPLOY_ENVIRONMENT=${PREVIOUS_DEPLOY_ENVIRONMENT:-Development}" \
+        -e "DEPLOYMENT_TIME=${PREVIOUS_DEPLOYMENT_TIME:-Not available}" \
+        "$PREVIOUS_IMAGE_ID"; then
         echo "ERROR: Previous container could not be started."
         return 1
     fi
 
-    echo "Previous image restored: $PREVIOUS_IMAGE"
+    echo "Previous image restored: ${PREVIOUS_IMAGE_REF:-$PREVIOUS_IMAGE_ID}"
 
     attempt=1
     while [ "$attempt" -le 12 ]; do
@@ -81,17 +97,22 @@ echo "===== DEPLOYMENT DETAILS ====="
 echo "Build Number: $BUILD_NUMBER"
 echo "Image: $IMAGE_URI"
 
-# Preserve the currently deployed image before replacement.
+# Capture the previous image and runtime environment.
 if docker inspect "$CONTAINER" >/dev/null 2>&1; then
-    PREVIOUS_IMAGE=$(docker inspect \
+    PREVIOUS_IMAGE_ID=$(docker inspect \
+        --format '{{.Image}}' "$CONTAINER")
+
+    PREVIOUS_IMAGE_REF=$(docker inspect \
         --format '{{.Config.Image}}' "$CONTAINER")
 
-    PREVIOUS_BUILD=$(docker inspect \
-        --format '{{range .Config.Env}}{{println .}}{{end}}' "$CONTAINER" \
-        | sed -n 's/^APP_BUILD_NUMBER=//p' \
-        | head -n 1)
+    PREVIOUS_BUILD=$(get_container_env APP_BUILD_NUMBER)
+    PREVIOUS_GIT_COMMIT=$(get_container_env GIT_COMMIT)
+    PREVIOUS_APP_VERSION=$(get_container_env APP_VERSION)
+    PREVIOUS_DEPLOY_ENVIRONMENT=$(get_container_env DEPLOY_ENVIRONMENT)
+    PREVIOUS_DEPLOYMENT_TIME=$(get_container_env DEPLOYMENT_TIME)
 
-    echo "Previous image: $PREVIOUS_IMAGE"
+    echo "Previous image reference: $PREVIOUS_IMAGE_REF"
+    echo "Previous image ID: $PREVIOUS_IMAGE_ID"
     echo "Previous build: ${PREVIOUS_BUILD:-Unknown}"
 else
     echo "No existing application container found."
@@ -109,7 +130,7 @@ if ! aws ecr get-login-password --region "$REGION" \
     exit 1
 fi
 
-# Pull the requested image before replacing the running application.
+# Pull the requested image before replacing the application.
 if ! docker --config "$DOCKER_CONFIG_DIR" pull "$IMAGE_URI"; then
     echo "ERROR: Unable to pull image $IMAGE_URI."
     exit 1
