@@ -43,9 +43,7 @@ public class Hello {
                     padding: 10px;
                     border-radius: 10px;
                 }
-                .hero {
-                    padding: 65px 0 40px;
-                }
+                .hero { padding: 65px 0 40px; }
                 .eyebrow {
                     color: #60a5fa;
                     font-size: 13px;
@@ -106,6 +104,7 @@ public class Hello {
                     line-height: 1.6;
                     font-size: 14px;
                     margin: 0;
+                    overflow-wrap: anywhere;
                 }
                 .icon {
                     font-size: 25px;
@@ -206,6 +205,36 @@ public class Hello {
                     </article>
                 </section>
 
+                <h2 class="section-title">Deployment Information</h2>
+
+                <section class="grid">
+                    <article class="card">
+                        <div class="icon">🔢</div>
+                        <h3>Build Number</h3>
+                        <p>{{BUILD_NUMBER}}</p>
+                    </article>
+                    <article class="card">
+                        <div class="icon">🔖</div>
+                        <h3>Git Commit</h3>
+                        <p>{{GIT_COMMIT}}</p>
+                    </article>
+                    <article class="card">
+                        <div class="icon">📌</div>
+                        <h3>Application Version</h3>
+                        <p>{{APP_VERSION}}</p>
+                    </article>
+                    <article class="card">
+                        <div class="icon">☁</div>
+                        <h3>Environment</h3>
+                        <p>{{DEPLOY_ENVIRONMENT}}</p>
+                    </article>
+                    <article class="card">
+                        <div class="icon">🕒</div>
+                        <h3>Deployment Time (UTC)</h3>
+                        <p>{{DEPLOYMENT_TIME}}</p>
+                    </article>
+                </section>
+
                 <section class="card health-card">
                     <div>
                         <h3>Application Health</h3>
@@ -240,6 +269,32 @@ public class Hello {
         </html>
         """;
 
+    private static String getMetadata(String key, String fallback) {
+        return System.getenv().getOrDefault(key, fallback);
+    }
+
+    private static String escapeHtml(String value) {
+        return value.replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                    .replace("\"", "&quot;")
+                    .replace("'", "&#39;");
+    }
+
+    private static String renderHomepage() {
+        return HOMEPAGE
+            .replace("{{BUILD_NUMBER}}",
+                escapeHtml(getMetadata("APP_BUILD_NUMBER", "Local")))
+            .replace("{{GIT_COMMIT}}",
+                escapeHtml(getMetadata("GIT_COMMIT", "Not available")))
+            .replace("{{APP_VERSION}}",
+                escapeHtml(getMetadata("APP_VERSION", "1.0.0")))
+            .replace("{{DEPLOY_ENVIRONMENT}}",
+                escapeHtml(getMetadata("DEPLOY_ENVIRONMENT", "Development")))
+            .replace("{{DEPLOYMENT_TIME}}",
+                escapeHtml(getMetadata("DEPLOYMENT_TIME", "Not available")));
+    }
+
     public static void main(String[] args) throws IOException {
         startServer(8080);
     }
@@ -270,7 +325,7 @@ public class Hello {
             exchange.getResponseHeaders().set(
                 "Content-Type", "text/html; charset=UTF-8"
             );
-            sendResponse(exchange, 200, HOMEPAGE);
+            sendResponse(exchange, 200, renderHomepage());
         });
 
         return server;
