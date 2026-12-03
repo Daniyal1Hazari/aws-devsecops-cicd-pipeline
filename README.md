@@ -113,47 +113,49 @@ The project infrastructure was deployed in the AWS Mumbai region (`ap-south-1`).
 - SonarQube was hosted within private infrastructure.
 - Administrative access used AWS Systems Manager.
 - Jenkins and SonarQube web interfaces were not intended to be publicly exposed.
-- IAM roles were used for AWS ECR authentication.
+- IAM roles were used for AWS service authentication.
 - ECR permissions were scoped to the project repository where applicable.
 - Docker containers used configured CPU and memory limits.
 - The application was bound to localhost on port `8080`.
 
 ## IAM and Access Management
 
-AWS IAM was used to provide controlled access to AWS services.
+AWS IAM was used to provide controlled access to AWS services and infrastructure.
 
-The Jenkins Agent used the `jenkins-agent-ssm-role` IAM role for its AWS-related operations.
+The Jenkins Agent used the `jenkins-agent-ssm-role` IAM role for its configured AWS-related operations.
 
-A dedicated policy directory is maintained in this repository to organize IAM policy definitions.
+The repository maintains a dedicated directory for organizing the IAM policy documents used during the project.
 
-### Jenkins Agent ECR Policy
+### IAM Policy Directory
 
-The project includes an IAM policy that provides the required Amazon ECR permissions for image authentication, publishing, and retrieval.
+The policy documents are maintained in:
 
-**Policy file:**
+`iam/policies/`
 
-`iam/policies/jenkins-agent-ecr-policy.json`
+| Policy File | Purpose |
+|---|---|
+| [EC2-Network-ReadOnly-Policy.txt](iam/policies/EC2-Network-ReadOnly-Policy.txt) | Read-only access to EC2 and network-related resources |
+| [Jenkins-Agent-ECR-Push-policy.txt](iam/policies/Jenkins-Agent-ECR-Push-policy.txt) | Amazon ECR authentication and image push/pull permissions for the Jenkins Agent |
+| [Jenkins-SSM-PortForwarding-Policy.txt](iam/policies/Jenkins-SSM-PortForwarding-Policy.txt) | Systems Manager port forwarding access |
+| [SonarQube-EC2-Launch-policy.txt](iam/policies/SonarQube-EC2-Launch-policy.txt) | Permissions associated with launching the SonarQube EC2 instance |
+| [SonarQube-Provisioning-Policy.txt](iam/policies/SonarQube-Provisioning-Policy.txt) | SonarQube infrastructure provisioning permissions |
+| [SonarQube-SSM-Session-Access-policy.txt](iam/policies/SonarQube-SSM-Session-Access-policy.txt) | Systems Manager session access to the SonarQube instance |
 
-**Permissions include:**
-
-- `ecr:GetAuthorizationToken`
-- `ecr:BatchCheckLayerAvailability`
-- `ecr:InitiateLayerUpload`
-- `ecr:UploadLayerPart`
-- `ecr:CompleteLayerUpload`
-- `ecr:PutImage`
-- `ecr:BatchGetImage`
-- `ecr:GetDownloadUrlForLayer`
-
-The ECR authorization token action requires `"Resource": "*"`. The other listed repository operations are scoped to the project ECR repository ARN.
-
-See the following documentation:
+For additional information, see:
 
 - [IAM Policy Directory](iam/policies/README.md)
-- [Jenkins Agent ECR Policy](iam/policies/jenkins-agent-ecr-policy.json)
 - [IAM and ECR Permissions Documentation](docs/security/iam-ecr-permissions.md)
 
-**Security note:** The policy is an implementation reference. Review the account ID, region, repository ARN, and permissions before reusing it in another environment.
+### Security Principles
+
+- Apply the principle of least privilege.
+- Avoid unnecessary administrative permissions.
+- Restrict resource access wherever supported.
+- Use AWS Systems Manager for private infrastructure administration.
+- Scope ECR repository permissions to the required resources wherever possible.
+- Review IAM policies before attaching them to roles or users.
+
+**Security note:** These policy documents are project references. Review their permissions, resource ARNs, account IDs, and region before reusing them in another AWS environment. Do not assume every policy is attached to the same IAM role.
 
 ## AWS Cost Optimization
 
@@ -182,7 +184,7 @@ The following improvements can be considered for future deployments:
 
 **Note:** These practices and opportunities demonstrate cost awareness. No measured percentage or monetary savings are claimed because a before-and-after cost analysis was not performed.
 
-For the detailed strategy and recommendations, see [AWS Cost Optimization Guide](docs/cost-optimization/aws-cost-optimization.md).
+For the detailed strategy and recommendations, see the [AWS Cost Optimization Guide](docs/cost-optimization/aws-cost-optimization.md).
 
 ## Validation Results
 
@@ -229,6 +231,10 @@ The deployment script performs the following operations:
 6. Checks application health.
 7. Attempts rollback if health verification fails.
 
+Deployment automation is maintained in:
+
+`scripts/deployment-and-rollback.sh`
+
 ### Rollback Test
 
 An intentional deployment failure was simulated using an invalid image tag.
@@ -264,8 +270,13 @@ aws-devsecops-cicd-pipeline/
 │
 ├── iam/
 │   └── policies/
+│       ├── EC2-Network-ReadOnly-Policy.txt
+│       ├── Jenkins-Agent-ECR-Push-policy.txt
+│       ├── Jenkins-SSM-PortForwarding-Policy.txt
 │       ├── README.md
-│       └── jenkins-agent-ecr-policy.json
+│       ├── SonarQube-EC2-Launch-policy.txt
+│       ├── SonarQube-Provisioning-Policy.txt
+│       └── SonarQube-SSM-Session-Access-policy.txt
 │
 └── docs/
     ├── architecture/
@@ -305,7 +316,6 @@ aws-devsecops-cicd-pipeline/
 | [AWS Infrastructure](docs/infrastructure/aws-infrastructure.md) | AWS resources and networking |
 | [IAM Security Documentation](docs/security/iam-ecr-permissions.md) | IAM roles and ECR permissions |
 | [IAM Policy Directory](iam/policies/README.md) | IAM policy organization |
-| [Jenkins Agent ECR Policy](iam/policies/jenkins-agent-ecr-policy.json) | Repository-scoped ECR permissions |
 | [AWS Cost Optimization](docs/cost-optimization/aws-cost-optimization.md) | Cloud cost management and optimization practices |
 
 ## Key Learning Outcomes
