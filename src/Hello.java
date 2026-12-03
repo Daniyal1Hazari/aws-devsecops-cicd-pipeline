@@ -8,9 +8,16 @@ import java.nio.charset.StandardCharsets;
 public class Hello {
 
     public static void main(String[] args) throws IOException {
-        HttpServer server = createServer(8080);
+        startServer(8080);
+    }
+
+    static HttpServer startServer(int port) throws IOException {
+        HttpServer server = createServer(port);
         server.start();
-        System.out.println("DevSecOps HTTP application started on port 8080");
+        System.out.println(
+            "DevSecOps HTTP application started on port " + port
+        );
+        return server;
     }
 
     static HttpServer createServer(int port) throws IOException {
